@@ -1,59 +1,60 @@
-
 import React from 'react'
+import { NavLink } from 'react-router-dom'
 import { useClerk, useUser } from '@clerk/react'
-import { assets } from '../assets/assets'
+import { Eraser, FileText, Hash, House, Image, Scissors, SquarePen, Users } from 'lucide-react';
+
+const navItems = [
+    {to: '/ai', label: 'Dashboard', Icon: House},
+    {to: '/ai/write-article', label: 'Write Article', Icon: SquarePen},
+    {to: '/ai/blog-titles', label: 'Blog Title', Icon: Hash},
+    {to: '/ai/generate-images', label: 'Generate Image', Icon: Image},
+    {to: '/ai/remove-background', label: 'Remove Background', Icon: Eraser},
+    {to: '/ai/remove-object', label: 'Remove Object', Icon: Scissors},
+    {to: '/ai/review-resume', label: 'Review Resume', Icon: FileText},
+    {to: '/ai/community', label: 'Community', Icon: Users},
+]
 
 const Sidebar = ({ sidebar, setSidebar }) => {
 
-    const { user, isLoaded } = useUser()
+    const { user} = useUser()
     const { signOut, openUserProfile } = useClerk()
 
     return (
-        <div className={`w-60 shrink-0 bg-white border-r border-gray-200
+        <div className={`w-60 bg-white border-r border-gray-200
             flex flex-col justify-between items-center max-sm:absolute
-            top-14 bottom-0 z-20
-            ${sidebar ? 'translate-x-0' : 'max-sm:-translate-x-full'}
+            top-14 bottom-0
+            ${sidebar ? 'translate-x-0' : 
+            'max-sm:-translate-x-full'}
             transition-all duration-300 ease-in-out`}>
 
             {/* User Profile */}
             <div className='my-7 w-full'>
 
-                <img
-                    src={
-                        isLoaded && user?.imageUrl
-                            ? user.imageUrl
-                            : assets.profile_img_1
-                    }
-                    alt='User avatar'
-                    className='w-12 h-12 rounded-full object-cover mx-auto'
+                <img src={user.imageUrl} alt='User avatar'
+                    className='w-13 rounded-full mx-auto'
                 />
 
-                <h1 className='mt-2 text-center font-medium'>
-                    {isLoaded ? user?.fullName || 'User' : 'Loading...'}
-                </h1>
+                <h1 className='mt-1 text-center'>{user.fullName} </h1>
+                <div className='px-6 mt-5 text-sm text-gray-600 font-medium'>
+                    {navItems.map(({to, label, Icon})=>(
+                        <NavLink key={to} to={to} end={to === '/ai'} onClick={() => setSidebar(false)}
+                            className={({isActive})=>
+                            `px-3.5 py-2.5 flex items-center gap-3 rounded
+                            ${isActive ? 'bg-gradient-to-r from-[#3C81F6] to-[#9234EA] text-white' : ''}`}>
+                                {({ isActive })=>(
+                                    <>
+                                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : ''}
+                                    `}/>
+                                    {label}
+                                    </>
+                                )}
 
+                        </NavLink>
+                    ))}
+                </div>
             </div>
 
-            {/* Account Actions */}
-            <div className='w-full p-4 border-t border-gray-200'>
-
-                <button
-                    onClick={() => openUserProfile()}
-                    className='w-full py-2 text-gray-600 hover:bg-gray-100 rounded-lg'
-                >
-                    Manage Account
-                </button>
-
-                <button
-                    onClick={() => signOut()}
-                    className='w-full py-2 text-red-500 hover:bg-red-50 rounded-lg'
-                >
-                    Sign Out
-                </button>
-
-            </div>
-
-        </div>
+          </div>
     )
 }
 
